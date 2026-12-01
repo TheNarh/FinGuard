@@ -1,0 +1,6 @@
+@FinGuard.Api_HostAddress = http://localhost:5012
+
+GET {{FinGuard.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

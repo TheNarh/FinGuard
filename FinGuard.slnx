@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/FinGuard.Api/FinGuard.Api.csproj" />
+    <Project Path="src/FinGuard.Application/FinGuard.Application.csproj" />
+    <Project Path="src/FinGuard.Domain/FinGuard.Domain.csproj" />
+    <Project Path="src/FinGuard.Infrastructure/FinGuard.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/FinGuard.Application.Tests/FinGuard.Application.Tests.csproj" />
+    <Project Path="tests/FinGuard.Domain.Tests/FinGuard.Domain.Tests.csproj" />
+    <Project Path="tests/FinGuard.IntegrationTests/FinGuard.IntegrationTests.csproj" />
+  </Folder>
+</Solution>
