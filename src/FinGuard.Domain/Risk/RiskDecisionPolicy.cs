@@ -12,15 +12,13 @@ public sealed class RiskDecisionPolicy
         if (reviewThreshold is < 1 or > 100)
         {
             throw new ArgumentOutOfRangeException(
-                nameof(reviewThreshold),
-                "Review threshold must be between 1 and 100.");
+                nameof(reviewThreshold));
         }
 
         if (declineThreshold is < 1 or > 100)
         {
             throw new ArgumentOutOfRangeException(
-                nameof(declineThreshold),
-                "Decline threshold must be between 1 and 100.");
+                nameof(declineThreshold));
         }
 
         if (declineThreshold <= reviewThreshold)
@@ -42,16 +40,25 @@ public sealed class RiskDecisionPolicy
         var evaluations = ruleEvaluations.ToArray();
 
         long totalWeight = evaluations
-            .Where(evaluation => evaluation.Status == RuleEvaluationStatus.Triggered)
-            .Sum(evaluation => (long)evaluation.WeightApplied);
+            .Where(e => e.Status == RuleEvaluationStatus.Triggered)
+            .Sum(e => (long)e.WeightApplied);
 
         var riskScore = (int)Math.Min(totalWeight, 100);
 
+        var hasIncompleteEvaluation = evaluations.Any(
+            e => e.IsEnabled &&
+                 e.Status == RuleEvaluationStatus.NotEvaluated);
+
         var decision = riskScore switch
         {
-            var score when score < ReviewThreshold => RiskDecision.Approve,
-            var score when score < DeclineThreshold => RiskDecision.Review,
-            _ => RiskDecision.Decline
+            var score when score >= DeclineThreshold =>
+                RiskDecision.Decline,
+
+            var score when hasIncompleteEvaluation ||
+                           score >= ReviewThreshold =>
+                RiskDecision.Review,
+
+            _ => RiskDecision.Approve
         };
 
         return new RiskAssessment(

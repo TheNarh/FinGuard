@@ -65,17 +65,11 @@ public sealed class RiskDecisionPolicyTests
     }
 
     [Fact]
-    public void Evaluate_ShouldIgnoreRulesThatDidNotTrigger()
+    public void Evaluate_ShouldRequireReviewWhenEnabledRuleWasNotEvaluated()
     {
         var evaluations = new[]
         {
             TriggeredRule(20),
-            new RuleEvaluation(
-                DetectionRuleType.NewBeneficiary,
-                1,
-                RuleEvaluationStatus.NotTriggered,
-                0,
-                "Beneficiary has been used before."),
             new RuleEvaluation(
                 DetectionRuleType.UnusualSpending,
                 1,
@@ -87,8 +81,27 @@ public sealed class RiskDecisionPolicyTests
         var assessment = _policy.Evaluate(evaluations, AssessmentTime);
 
         Assert.Equal(20, assessment.RiskScore);
+        Assert.Equal(RiskDecision.Review, assessment.Decision);
+    }
+
+    [Fact]
+    public void Evaluate_ShouldNotRequireReviewForDisabledRule()
+    {
+        var evaluations = new[]
+        {
+            new RuleEvaluation(
+                DetectionRuleType.NewBeneficiary,
+                1,
+                RuleEvaluationStatus.NotEvaluated,
+                0,
+                "Rule is disabled.",
+                isEnabled: false)
+        };
+
+        var assessment = _policy.Evaluate(evaluations, AssessmentTime);
+
+        Assert.Equal(0, assessment.RiskScore);
         Assert.Equal(RiskDecision.Approve, assessment.Decision);
-        Assert.Equal(3, assessment.RuleEvaluations.Count);
     }
 
     [Fact]

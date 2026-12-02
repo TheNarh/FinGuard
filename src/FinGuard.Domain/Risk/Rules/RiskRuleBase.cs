@@ -33,7 +33,8 @@ public abstract class RiskRuleBase : IRiskRule
                 Definition.Version,
                 RuleEvaluationStatus.NotEvaluated,
                 0,
-                "Rule is disabled.");
+                "Rule is disabled.",
+                isEnabled: false);
         }
 
         var result = EvaluateCore(context);
@@ -48,7 +49,8 @@ public abstract class RiskRuleBase : IRiskRule
             Definition.Version,
             result.Status,
             weightApplied,
-            result.Explanation);
+            result.Explanation,
+            isEnabled: true);
     }
 
     protected abstract (
